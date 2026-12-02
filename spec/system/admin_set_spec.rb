@@ -227,6 +227,8 @@ RSpec.describe 'Admin Sets', type: :system, js: true do
         click_on('Update Metadata')
         expect(page.driver.browser.switch_to.alert.text).to eq("Are you sure you want to update the metadata for these Admin Sets?")
         page.driver.browser.switch_to.alert.accept
+        # Wait for the form submission to complete before the mock expectation is verified
+        expect(page).to have_content('Parent objects have been queued for metadata update.')
       end
     end
   end
