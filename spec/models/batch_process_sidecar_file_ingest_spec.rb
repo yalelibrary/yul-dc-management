@@ -72,6 +72,10 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
       end
     end
 
+    it 'marks the processed parent complete for the batch' do
+      expect(parent_object.reload.status_for_batch_process(batch_process)).to eq 'Complete'
+    end
+
     it 'skips rows that are not fulltext or have an unknown parent' do
       expect(a_request(:put, ocr_url_for(555))).not_to have_been_made
       expect(image_parent_child.reload.text_origin).to be_nil

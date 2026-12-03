@@ -57,6 +57,7 @@ module SidecarFileIngest
           next
         end
 
+        parent_object.processing_event("Parent #{parent_object.oid} is being processed", 'processing-queued')
         sidecar_text_entries(zip, parent_object.oid).each do |entry|
           child_object = parent_object.child_objects.find_by(oid: File.basename(entry.name, '.txt').to_i)
           unless child_object
@@ -68,6 +69,7 @@ module SidecarFileIngest
           next unless user_update_child_permission(child_object, parent_object)
           ingest_sidecar_text(child_object, entry, row['file_notes'])
         end
+        parent_object.processing_event("Parent #{parent_object.oid} has been updated", 'update-complete')
       end
     end
   ensure
