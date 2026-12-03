@@ -3,9 +3,6 @@
 require 'zip'
 
 # SIDECAR FILE INGEST:
-# Accepts a .zip containing a single CSV (oid,file_type,file_notes), where oid is a parent oid,
-# and a folder per parent oid holding <child_oid>.txt files. Full text files are copied to the OCR bucket
-# and the upload metadata is saved on each child object.
 # rubocop:disable Metrics/ModuleLength
 module SidecarFileIngest
   extend ActiveSupport::Concern
@@ -85,8 +82,6 @@ module SidecarFileIngest
     zip.entries.find { |entry| entry.name.end_with?('.csv') && !File.basename(entry.name).start_with?('.') }
   end
 
-  # All <child_oid>.txt files in the <parent_oid>/ folder. Skips dotfiles so macOS
-  # "__MACOSX/<parent_oid>/._<child_oid>.txt" metadata files aren't picked up.
   def sidecar_text_entries(zip, parent_oid)
     zip.entries.select do |entry|
       folder = File.dirname(entry.name)
