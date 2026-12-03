@@ -45,3 +45,5 @@ coverage
 *-params.yml
 
 /preservica_export
+# macOS Finder metadata
+.DS_Store
