@@ -10,7 +10,7 @@ module SidecarFileIngest
   SIDECAR_FULLTEXT_TYPE = 'fulltext'
   SIDECAR_TEXT_ORIGIN = 'uploaded'
 
-  # READS THE CSV OUT OF AN UPLOADED ZIP (called from BatchProcess#file=)
+  # Pulls the CSV out of the uploaded zip and saves it on the batch process.
   def read_sidecar_zip(value)
     @sidecar_zip_path = value.path
     Zip::File.open(@sidecar_zip_path) do |zip|
@@ -20,11 +20,12 @@ module SidecarFileIngest
     end
   end
 
+  # Builds the S3 path where this batch's zip is temporarily stored.
   def remote_sidecar_zip_path
     "batch/sidecar/#{id}/#{file_name}"
   end
 
-  # COPIES THE UPLOADED ZIP TO S3 SO THE BACKGROUND WORKER CAN READ IT
+  # Copies the uploaded zip to S3 so the background job can download it later.
   def stage_sidecar_zip
     S3Service.upload_file(remote_sidecar_zip_path, @sidecar_zip_path)
     true
@@ -33,7 +34,7 @@ module SidecarFileIngest
     false
   end
 
-  # PROCESSES EACH CSV ROW (ONE PER PARENT), UPLOADING EACH CHILD'S FULL TEXT AND SAVING METADATA TO THE CHILD OBJECT
+  # Goes through each parent in the CSV and uploads its children's text files, saving the text info on each child.
   # rubocop:disable Metrics/AbcSize
   # rubocop:disable Metrics/MethodLength
   def sidecar_file_ingest
@@ -80,10 +81,12 @@ module SidecarFileIngest
 
   private
 
+  # Finds the CSV file in the zip.
   def find_sidecar_csv_entry(zip)
     zip.entries.find { |entry| entry.name.end_with?('.csv') && !File.basename(entry.name).start_with?('.') }
   end
 
+  # Finds all the .txt files in a parent's folder in the zip.
   def sidecar_text_entries(zip, parent_oid)
     zip.entries.select do |entry|
       folder = File.dirname(entry.name)
@@ -93,6 +96,7 @@ module SidecarFileIngest
     end
   end
 
+  # Uploads one child's text file to the OCR bucket and saves the text origin, note, time, and user on the child.
   def ingest_sidecar_text(child_object, entry, file_note)
     S3Service.upload_full_text(child_object.remote_ocr_path, entry.get_input_stream.read)
     child_object.update!(text_origin: SIDECAR_TEXT_ORIGIN,
@@ -105,6 +109,7 @@ module SidecarFileIngest
     child_object.processing_event("Full text upload failed: #{e.message}", 'failed')
   end
 
+  # Downloads the stored zip from S3 to a temp folder and opens it for reading.
   def with_sidecar_zip
     Dir.mktmpdir('sidecar') do |dir|
       local_path = File.join(dir, 'sidecar.zip')
@@ -113,6 +118,7 @@ module SidecarFileIngest
     end
   end
 
+  # Deletes the temporary zip from S3 once the batch is done.
   def remove_staged_sidecar_zip
     S3Service.delete(remote_sidecar_zip_path, ENV['SAMPLE_BUCKET'])
   rescue => e
