@@ -3,35 +3,20 @@
 require 'zip'
 
 # SIDECAR FILE INGEST:
-# rubocop:disable Metrics/ModuleLength
 module SidecarFileIngest
   extend ActiveSupport::Concern
 
   SIDECAR_FULLTEXT_TYPE = 'fulltext'
   SIDECAR_TEXT_ORIGIN = 'uploaded'
 
-  # Pulls the CSV out of the uploaded zip and saves it on the batch process.
+  # Saves the uploaded zip on the batch process and pulls the CSV out of it.
   def read_sidecar_zip(value)
-    @sidecar_zip_path = value.path
-    Zip::File.open(@sidecar_zip_path) do |zip|
+    self[:sidecar_zip] = File.binread(value.path)
+    with_sidecar_zip do |zip|
       csv_entry = find_sidecar_csv_entry(zip)
       # get_input_stream.read reads the CSV into a string. Its from the rubyzip gem.
       self[:csv] = csv_entry.get_input_stream.read.force_encoding('UTF-8').delete_prefix("\uFEFF")
     end
-  end
-
-  # Builds the S3 path where this batch's zip is temporarily stored.
-  def remote_sidecar_zip_path
-    "batch/sidecar/#{id}/#{file_name}"
-  end
-
-  # Copies the uploaded zip to S3 so the background job can download it later.
-  def stage_sidecar_zip
-    S3Service.upload_file(remote_sidecar_zip_path, @sidecar_zip_path)
-    true
-  rescue => e
-    batch_processing_event("Unable to stage zip file for processing: #{e.message}", 'failed')
-    false
   end
 
   # Goes through each parent in the CSV and uploads its children's text files, saving the text info on each child.
@@ -73,8 +58,6 @@ module SidecarFileIngest
         parent_object.processing_event("Parent #{parent_object.oid} has been updated", 'update-complete')
       end
     end
-  ensure
-    remove_staged_sidecar_zip
   end
   # rubocop:enable Metrics/AbcSize
   # rubocop:enable Metrics/MethodLength
@@ -109,20 +92,8 @@ module SidecarFileIngest
     child_object.processing_event("Full text upload failed: #{e.message}", 'failed')
   end
 
-  # Downloads the stored zip from S3 to a temp folder and opens it for reading.
+  # Opens the zip saved on the batch process for reading.
   def with_sidecar_zip
-    Dir.mktmpdir('sidecar') do |dir|
-      local_path = File.join(dir, 'sidecar.zip')
-      S3Service.download_to_file(remote_sidecar_zip_path, local_path)
-      Zip::File.open(local_path) { |zip| yield zip }
-    end
-  end
-
-  # Deletes the temporary zip from S3 once the batch is done.
-  def remove_staged_sidecar_zip
-    S3Service.delete(remote_sidecar_zip_path, ENV['SAMPLE_BUCKET'])
-  rescue => e
-    Rails.logger.warn("Unable to remove staged sidecar zip #{remote_sidecar_zip_path}: #{e.message}")
+    Zip::File.open_buffer(StringIO.new(sidecar_zip)) { |zip| yield zip }
   end
 end
-# rubocop:enable Metrics/ModuleLength

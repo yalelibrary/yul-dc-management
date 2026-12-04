@@ -14,7 +14,6 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
   let(:image_parent_child) { FactoryBot.create(:child_object, oid: 555, parent_object: image_parent) }
   let(:ocr_url) { ocr_url_for(10_736_292) }
   let(:ocr_url_2) { ocr_url_for(12) }
-  let(:staged_zip_url) { %r{/batch/sidecar/\d+/sidecar_valid\.zip} }
 
   def ocr_url_for(oid)
     "https://yul-dc-ocr-test.s3.amazonaws.com/fulltext/#{Partridge::Pairtree.oid_to_pairtree(oid)}/#{oid}.txt"
@@ -36,15 +35,13 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
     child_object
     child_object_2
     image_parent_child
-    stub_request(:put, staged_zip_url).to_return(status: 200)
-    stub_request(:get, staged_zip_url).to_return(status: 200, body: File.binread(zip_upload.path))
-    stub_request(:delete, staged_zip_url).to_return(status: 204)
     stub_request(:put, %r{yul-dc-ocr-test\.s3\.amazonaws\.com/fulltext/}).to_return(status: 200)
   end
 
-  it 'reads the csv out of the zip' do
+  it 'saves the zip on the batch process and reads the csv out of it' do
     batch_process.file = zip_upload
     expect(batch_process).to be_valid
+    expect(batch_process.sidecar_zip).to eq File.binread(zip_upload.path)
     expect(batch_process.oids).to eq %w[2002826 2004548 99999999]
   end
 
@@ -82,11 +79,6 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
       messages = batch_process.batch_ingest_events.map(&:reason)
       expect(messages).to include(a_string_including('unsupported file_type: image'))
       expect(messages).to include(a_string_including('unknown Parent: 99999999'))
-    end
-
-    it 'stages the zip in S3 and removes it when done' do
-      expect(a_request(:put, staged_zip_url)).to have_been_made.once
-      expect(a_request(:delete, staged_zip_url)).to have_been_made.once
     end
   end
 

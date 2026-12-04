@@ -202,7 +202,7 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
       when 'resync with preservica'
         SyncFromPreservicaJob.perform_later(self)
       when 'sidecar file ingest'
-        SidecarFileIngestJob.perform_later(self) if stage_sidecar_zip
+        SidecarFileIngestJob.perform_later(self)
       end
     elsif mets_xml.present?
       refresh_metadata_cloud_mets

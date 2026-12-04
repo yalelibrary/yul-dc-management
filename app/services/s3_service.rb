@@ -29,19 +29,9 @@ class S3Service # rubocop:disable Metrics/ClassLength
     )
   end
 
-  def self.upload_file(remote_path, local_path, bucket = ENV['SAMPLE_BUCKET'])
-    File.open(local_path, 'rb') do |io|
-      @client.put_object(body: io, bucket: bucket, key: remote_path)
-    end
-  end
-
-  def self.download_to_file(remote_path, local_path, bucket = ENV['SAMPLE_BUCKET'])
-    @client.get_object(bucket: bucket, key: remote_path, response_target: local_path)
-  end
-
-  def self.delete(file_path, bucket = ENV['S3_SOURCE_BUCKET_NAME'])
+  def self.delete(file_path)
     @client.delete_object(
-      bucket: bucket,
+      bucket: ENV['S3_SOURCE_BUCKET_NAME'],
       key: file_path
     )
   end
