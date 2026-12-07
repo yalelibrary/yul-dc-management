@@ -53,7 +53,7 @@ module SidecarFileIngest
 
           attach_item(child_object)
           next unless user_update_child_permission(child_object, parent_object)
-          ingest_sidecar_text(child_object, entry, row['file_notes'])
+          ingest_sidecar_text(child_object, entry, row['fulltext_file_note'])
         end
         parent_object.processing_event("Parent #{parent_object.oid} has been updated", 'update-complete')
       end
@@ -83,7 +83,7 @@ module SidecarFileIngest
   def ingest_sidecar_text(child_object, entry, file_note)
     S3Service.upload_full_text(child_object.remote_ocr_path, entry.get_input_stream.read)
     child_object.update!(text_origin: SIDECAR_TEXT_ORIGIN,
-                         file_note: file_note,
+                         fulltext_file_note: file_note,
                          last_text_update: Time.current,
                          fulltext_updated_by: user.uid)
     child_object.processing_event("Full text uploaded for Child #{child_object.oid}", 'update-complete')

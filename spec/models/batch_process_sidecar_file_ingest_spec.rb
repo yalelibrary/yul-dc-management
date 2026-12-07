@@ -63,7 +63,7 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
       [child_object, child_object_2].each do |child|
         child.reload
         expect(child.text_origin).to eq 'uploaded'
-        expect(child.file_note).to eq 'Corrected OCR, Gemini 2.0'
+        expect(child.fulltext_file_note).to eq 'Corrected OCR, Gemini 2.0'
         expect(child.last_text_update).to be_within(1.minute).of(Time.current)
         expect(child.fulltext_updated_by).to eq 'mk2525'
       end

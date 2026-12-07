@@ -101,7 +101,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_120000) do
     t.integer "preservica_folder_index"
     t.integer "preservica_content_object_index"
     t.string "text_origin"
-    t.text "file_note"
+    t.text "fulltext_file_note"
     t.datetime "last_text_update"
     t.string "fulltext_updated_by"
     t.index ["caption"], name: "index_child_objects_on_caption"
