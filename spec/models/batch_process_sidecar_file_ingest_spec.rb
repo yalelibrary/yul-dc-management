@@ -62,9 +62,9 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
     it "saves the row's text metadata to each child object" do
       [child_object, child_object_2].each do |child|
         child.reload
-        expect(child.text_origin).to eq 'uploaded'
+        expect(child.fulltext_origin).to eq 'uploaded'
         expect(child.fulltext_file_note).to eq 'Corrected OCR, Gemini 2.0'
-        expect(child.last_text_update).to be_within(1.minute).of(Time.current)
+        expect(child.last_fulltext_update).to be_within(1.minute).of(Time.current)
         expect(child.fulltext_updated_by).to eq 'mk2525'
       end
     end
@@ -75,7 +75,7 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
 
     it 'skips rows that are not fulltext or have an unknown parent' do
       expect(a_request(:put, ocr_url_for(555))).not_to have_been_made
-      expect(image_parent_child.reload.text_origin).to be_nil
+      expect(image_parent_child.reload.fulltext_origin).to be_nil
       messages = batch_process.batch_ingest_events.map(&:reason)
       expect(messages).to include(a_string_including('unsupported file_type: image'))
       expect(messages).to include(a_string_including('unknown Parent: 99999999'))
@@ -90,7 +90,7 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
 
     it 'does not upload text or update the child objects' do
       expect(a_request(:put, ocr_url)).not_to have_been_made
-      expect(child_object.reload.text_origin).to be_nil
+      expect(child_object.reload.fulltext_origin).to be_nil
       expect(batch_process.batch_ingest_events.map(&:reason)).to include(a_string_including('does not have permission to update Child: 10736292'))
     end
   end

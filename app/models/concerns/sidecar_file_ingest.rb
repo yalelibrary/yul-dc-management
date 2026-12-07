@@ -82,9 +82,9 @@ module SidecarFileIngest
   # Uploads one child's text file to the OCR bucket and saves the text origin, note, time, and user on the child.
   def ingest_sidecar_text(child_object, entry, file_note)
     S3Service.upload_full_text(child_object.remote_ocr_path, entry.get_input_stream.read)
-    child_object.update!(text_origin: SIDECAR_TEXT_ORIGIN,
+    child_object.update!(fulltext_origin: SIDECAR_TEXT_ORIGIN,
                          fulltext_file_note: file_note,
-                         last_text_update: Time.current,
+                         last_fulltext_update: Time.current,
                          fulltext_updated_by: user.uid)
     child_object.processing_event("Full text uploaded for Child #{child_object.oid}", 'update-complete')
   rescue => e
