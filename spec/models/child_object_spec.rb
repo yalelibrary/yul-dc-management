@@ -268,6 +268,12 @@ RSpec.describe ChildObject, type: :model, prep_metadata_sources: true do
       it "can determine if a child object has a txt file" do
         expect(child_object.remote_ocr).to eq(true)
       end
+
+      it "can return full text metadata" do
+        expect(child_object.text_note).to eq "text about the image"
+        expect(child_object.text_origin).to eq "text about the text"
+        expect(child_object.text_last_updated).to eq "text about the time"
+      end
     end
 
     describe "with a cached width and height on s3", prep_admin_sets: true do

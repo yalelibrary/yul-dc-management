@@ -67,8 +67,22 @@
 
 <% if @child_object.full_text %>
 <p>
-  <strong>Download full text:</strong>
-  <%= link_to 'Click to Download', S3Service.presigned_url(@child_object.remote_ocr_path, 600, ENV["OCR_DOWNLOAD_BUCKET"] ) %>
+  <strong>Last text update:</strong>
+  <%= @child_object.text_last_update %>
+</p>
+<p>
+  <strong>Text origin:</strong>
+  <%= @child_object.text_origin %>
+</p>
+
+<p>
+<strong>Download full text:</strong>
+<%= link_to 'Click to Download', S3Service.presigned_url(@child_object.remote_ocr_path, 600, ENV["OCR_DOWNLOAD_BUCKET"] ) %>
+</p>
+
+<p>
+  <strong>Text note:</strong>
+  <%= @child_object.text_note %>
 </p>
 <% end %>
 
