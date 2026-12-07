@@ -726,8 +726,8 @@ __metadata:
   dependencies:
     "@fortawesome/fontawesome-free": "npm:^7.3.1"
     "@popperjs/core": "npm:^2.11.8"
-    "@rails/activestorage": "npm:^8.1.401"
     "@rails/actioncable": "npm:^8.1.401"
+    "@rails/activestorage": "npm:^8.1.401"
     "@rails/ujs": "npm:^7.0.7"
     "@yalelibrary/yul-dc-structure-editor": "npm:^0.1.1"
     bootstrap: "npm:5.3.8"
