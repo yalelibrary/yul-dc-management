@@ -18,9 +18,9 @@ RSpec.describe "child_objects/show", type: :view, prep_metadata_sources: true do
                                             height: 4056,
                                             order: 4,
                                             parent_object_oid: "2004628",
-                                            text_note: "note",
-                                            text_origin: "origin",
-                                            text_last_updated: "datetime",
+                                            fulltext_file_note: "note",
+                                            fulltext_origin: "origin",
+                                            last_fulltext_update: "2026-12-08 22:52:52 UTC",
                                             full_text: true
                                           ))
   end
@@ -35,7 +35,7 @@ RSpec.describe "child_objects/show", type: :view, prep_metadata_sources: true do
     expect(rendered).to match(/4/)
     expect(rendered).to match(/note/)
     expect(rendered).to match(/origin/)
-    expect(rendered).to match(/datetime/)
+    expect(rendered).to match(/2026-12-08 22:52:52 UTC/)
     expect(rendered).to match(//)
     expect(rendered).to match(/Yes/)
   end

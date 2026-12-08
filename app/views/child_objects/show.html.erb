@@ -68,11 +68,11 @@
 <% if @child_object.full_text %>
 <p>
   <strong>Last text update:</strong>
-  <%= @child_object.text_last_update %>
+  <%= @child_object.last_fulltext_update %>
 </p>
 <p>
   <strong>Text origin:</strong>
-  <%= @child_object.text_origin %>
+  <%= @child_object.fulltext_origin %>
 </p>
 
 <p>
@@ -82,7 +82,7 @@
 
 <p>
   <strong>Text note:</strong>
-  <%= @child_object.text_note %>
+  <%= @child_object.fulltext_file_note %>
 </p>
 <% end %>
 
