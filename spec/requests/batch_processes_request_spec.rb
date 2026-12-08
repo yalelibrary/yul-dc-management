@@ -87,6 +87,20 @@ RSpec.describe "BatchProcesses", type: :request, prep_metadata_sources: true do
         expect(response).not_to redirect_to(batch_processes_path)
       end
     end
+
+    context "with a sidecar file ingest zip" do
+      let(:file) { fixture_file_upload(Rails.root.join('spec', 'fixtures', 'sidecar', 'sidecar_valid.zip'), 'application/zip') }
+
+      it "creates the batch process, saves the zip, and enqueues the ingest job" do
+        expect(SidecarFileIngestJob).to receive(:perform_later).with(an_instance_of(BatchProcess))
+        expect do
+          post batch_processes_url, params: { batch_process: { file: file, batch_action: 'sidecar file ingest' } }
+        end.to change(BatchProcess, :count).by(1)
+        expect(response).to redirect_to(batch_processes_path)
+        expect(BatchProcess.last.file_name).to eq 'sidecar_valid.zip'
+        expect(BatchProcess.last.sidecar_zip).to be_present
+      end
+    end
   end
 
   describe "POST /trigger_mets_scan" do

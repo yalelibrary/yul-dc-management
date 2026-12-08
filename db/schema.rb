@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_06_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_04_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -56,6 +56,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_120000) do
     t.string "batch_action", default: "create parent objects"
     t.string "output_csv"
     t.string "admin_set"
+    t.binary "sidecar_zip"
     t.index ["oid"], name: "index_batch_processes_on_oid"
     t.index ["user_id"], name: "index_batch_processes_on_user_id"
   end
@@ -99,6 +100,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_120000) do
     t.string "preservica_folder_label"
     t.integer "preservica_folder_index"
     t.integer "preservica_content_object_index"
+    t.string "fulltext_origin"
+    t.text "fulltext_file_note"
+    t.datetime "last_fulltext_update"
+    t.string "fulltext_updated_by"
     t.index ["caption"], name: "index_child_objects_on_caption"
     t.index ["label"], name: "index_child_objects_on_label"
     t.index ["oid"], name: "index_child_objects_on_oid", unique: true
