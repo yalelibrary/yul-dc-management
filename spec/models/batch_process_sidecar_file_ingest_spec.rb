@@ -65,7 +65,7 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
         expect(child.fulltext_origin).to eq 'uploaded'
         expect(child.fulltext_file_note).to eq 'Corrected OCR, Gemini 2.0'
         expect(child.last_fulltext_update).to be_within(1.minute).of(Time.current)
-        expect(child.fulltext_updated_by).to eq 'mk2525'
+        expect(child.fulltext_updated_by).to eq user
       end
     end
 
