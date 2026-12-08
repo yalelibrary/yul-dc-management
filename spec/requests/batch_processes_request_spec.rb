@@ -220,7 +220,7 @@ RSpec.describe "BatchProcesses", type: :request, prep_metadata_sources: true do
       get download_template_batch_processes_url(batch_action: "sidecar file ingest")
       expect(response).to have_http_status(:success)
       expect(response.content_type).to eq("text/csv; charset=utf-8")
-      expect(response.body).to match("\xEF\xBB\xBFoid,file_type,fulltext_file_note")
+      expect(response.body).to match("\xEF\xBB\xBFoid,file_type,file_notes")
     end
 
     it "downloads template for update structure ranges" do

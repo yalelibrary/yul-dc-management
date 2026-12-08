@@ -53,7 +53,7 @@ module SidecarFileIngest
 
           attach_item(child_object)
           next unless user_update_child_permission(child_object, parent_object)
-          ingest_sidecar_text(child_object, entry, row['fulltext_file_note'])
+          ingest_sidecar_text(child_object, entry, row['file_notes'])
         end
         parent_object.processing_event("Parent #{parent_object.oid} has been updated", 'update-complete')
       end
