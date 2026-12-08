@@ -85,7 +85,7 @@ module SidecarFileIngest
     child_object.update!(fulltext_origin: SIDECAR_TEXT_ORIGIN,
                          fulltext_file_note: file_note,
                          last_fulltext_update: Time.current,
-                         fulltext_updated_by: user.uid)
+                         fulltext_updated_by: user)
     child_object.processing_event("Full text uploaded for Child #{child_object.oid}", 'update-complete')
   rescue => e
     batch_processing_event("Full text upload failed for Child: #{child_object.oid}: #{e.message}", 'failed')

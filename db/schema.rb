@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_04_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_08_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -103,8 +103,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_120000) do
     t.string "fulltext_origin"
     t.text "fulltext_file_note"
     t.datetime "last_fulltext_update"
-    t.string "fulltext_updated_by"
+    t.bigint "fulltext_updated_by_id"
     t.index ["caption"], name: "index_child_objects_on_caption"
+    t.index ["fulltext_updated_by_id"], name: "index_child_objects_on_fulltext_updated_by_id"
     t.index ["label"], name: "index_child_objects_on_label"
     t.index ["oid"], name: "index_child_objects_on_oid", unique: true
     t.index ["order"], name: "index_child_objects_on_order"
@@ -502,6 +503,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_04_120000) do
   add_foreign_key "batch_connections", "batch_processes"
   add_foreign_key "batch_processes", "users"
   add_foreign_key "child_objects", "parent_objects", column: "parent_object_oid", primary_key: "oid"
+  add_foreign_key "child_objects", "users", column: "fulltext_updated_by_id"
   add_foreign_key "ingest_events", "batch_connections"
   add_foreign_key "parent_objects", "permission_sets"
 end
