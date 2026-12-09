@@ -69,6 +69,22 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
       end
     end
 
+    it 'records each upload as the active text version for the child' do
+      version = child_object.fulltext_versions.sole
+      expect(version).to have_attributes(fulltext_origin: 'uploaded', fulltext_file_note: 'Corrected OCR, Gemini 2.0', added_by: user, replaced_at: nil)
+      expect(version.created_at).to eq child_object.reload.last_fulltext_update
+    end
+
+    it 'marks the previous version replaced when the text is uploaded again' do
+      first_version = child_object.fulltext_versions.sole
+      second_batch = described_class.new(batch_action: 'sidecar file ingest', user: user)
+      second_batch.file = zip_upload
+      second_batch.save!
+      new_version = child_object.fulltext_versions.active.sole
+      expect(first_version.reload.replaced_at).to eq new_version.created_at
+      expect(child_object.fulltext_versions.count).to eq 2
+    end
+
     it 'marks the processed parent complete for the batch' do
       expect(parent_object.reload.status_for_batch_process(batch_process)).to eq 'Complete'
     end

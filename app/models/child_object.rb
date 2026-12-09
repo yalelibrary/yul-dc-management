@@ -14,6 +14,7 @@ class ChildObject < ApplicationRecord
   include SolrIndexable
   belongs_to :parent_object, foreign_key: 'parent_object_oid', class_name: "ParentObject"
   belongs_to :fulltext_updated_by, class_name: "User", optional: true
+  has_many :fulltext_versions, foreign_key: "child_object_oid", primary_key: "oid"
   has_many :batch_connections, as: :connectable
   has_many :batch_processes, through: :batch_connections
   has_one :admin_set, through: :parent_object

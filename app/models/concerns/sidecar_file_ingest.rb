@@ -82,14 +82,27 @@ module SidecarFileIngest
   # Uploads one child's text file to the OCR bucket and saves the text origin, note, time, and user on the child.
   def ingest_sidecar_text(child_object, entry, file_note)
     S3Service.upload_full_text(child_object.remote_ocr_path, entry.get_input_stream.read)
-    child_object.update!(fulltext_origin: SIDECAR_TEXT_ORIGIN,
-                         fulltext_file_note: file_note,
-                         last_fulltext_update: Time.current,
-                         fulltext_updated_by: user)
+    uploaded_at = Time.current
+    ChildObject.transaction do
+      child_object.update!(fulltext_origin: SIDECAR_TEXT_ORIGIN,
+                           fulltext_file_note: file_note,
+                           last_fulltext_update: uploaded_at,
+                           fulltext_updated_by: user)
+      record_fulltext_version(child_object, file_note, uploaded_at)
+    end
     child_object.processing_event("Full text uploaded for Child #{child_object.oid}", 'update-complete')
   rescue => e
     batch_processing_event("Full text upload failed for Child: #{child_object.oid}: #{e.message}", 'failed')
     child_object.processing_event("Full text upload failed: #{e.message}", 'failed')
+  end
+
+  # Marks the child's current text version as replaced and adds the new upload as the active version.
+  def record_fulltext_version(child_object, file_note, uploaded_at)
+    child_object.fulltext_versions.active.each { |version| version.update!(replaced_at: uploaded_at) }
+    child_object.fulltext_versions.create!(fulltext_origin: SIDECAR_TEXT_ORIGIN,
+                                           fulltext_file_note: file_note,
+                                           added_by: user,
+                                           created_at: uploaded_at)
   end
 
   # Opens the zip saved on the batch process for reading.
