@@ -94,7 +94,10 @@ fi
 
 # now, embed an sRGB ICC profile in the resulting uncompressed tiff since we stripped out the profile above using the strip metadata directive
 # it would be nice if there was a way to do this during the icc_transform step, but there doesn't seem to be
-vips tiffsave ${tmpprefix}.tif ${outprefix}_0.tif --compression none --profile app/lib/sRGB.icc 2>&1
+
+# --tile-height sets rows per strip; the default 128 rows makes strips of very wide images (e.g. 144k px) exceed
+# libvips' 50MB libtiff allocation limit when vipsthumbnail reads this file back. 32 rows stays under it up to 300k px wide.
+vips tiffsave ${tmpprefix}.tif ${outprefix}_0.tif --compression none --tile-height 32 --profile app/lib/sRGB.icc 2>&1
 
 # read the width and height of the transformed file
 W=$(vipsheader -f width ${outprefix}_0.tif)
