@@ -5,7 +5,7 @@ RSpec.describe '/child_objects/:child_object_id/fulltext_versions', type: :reque
   let(:admin_set) { AdminSet.find_by_key('brbl') }
   let(:parent_object) { FactoryBot.create(:parent_object, oid: 2_004_628, admin_set: admin_set) }
   let(:child_object) { FactoryBot.create(:child_object, oid: 10, parent_object: parent_object) }
-  let(:uploader) { FactoryBot.create(:user, first_name: 'Maggie', last_name: 'Zhao') }
+  let(:uploader) { FactoryBot.create(:user, first_name: 'Management', last_name: 'User') }
 
   before do
     stub_metadata_cloud('2004628')
@@ -23,7 +23,7 @@ RSpec.describe '/child_objects/:child_object_id/fulltext_versions', type: :reque
     it "shows the child's text versions newest first with the active one marked" do
       get child_object_fulltext_versions_path(child_object)
       expect(response).to be_successful
-      expect(response.body).to include('Text Versions', 'Child oid:', 'Active Version:', '2024-12-11 18:34:54 UTC', 'Maggie Zhao', 'Uploaded')
+      expect(response.body).to include('Text Versions', 'Child oid:', 'Active Version:', '2024-12-11 18:34:54 UTC', 'Management User', 'Uploaded')
       expect(response.body.index('Corrected OCR, Gemini 2.0')).to be < response.body.index('Uncorrected OCR, Gemini 2.0')
       expect(response.body).to include('ACTIVE')
       expect(response.body).to include(child_object_path(child_object))
