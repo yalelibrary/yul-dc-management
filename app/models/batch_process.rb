@@ -83,15 +83,18 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # CHECKS TO SEE IF THE FILE UPLOADED IS A VALID FILE TYPE (CSV, XML, or ZIP for sidecar file ingest)
   def validate_import
     return if file.blank?
-    if File.extname(file) == '.csv'
+    case File.extname(file)
+    when '.csv'
       errors.add(:file, 'must be a csv') if CSV.read(file).blank?
-    elsif File.extname(file) == '.xml'
+    when '.xml'
       begin
         mets_doc.validation_errors.each { |error| errors.add(:file, error) }
       rescue => error
         errors.add(:file, error)
-        end
-    elsif File.extname(file) != '.zip'
+      end
+    when '.zip'
+      # Sidecar file ingest zips are valid; their CSV is read in file=
+    else
       errors.add(:file, 'not a valid file type. Must be a CSV, XML, or ZIP.')
     end
   end
