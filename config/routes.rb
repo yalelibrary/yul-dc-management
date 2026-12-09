@@ -24,6 +24,7 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
   resources :users, only: [:index, :edit, :update, :show, :new, :create]
   resources :child_objects do
     post :update_checksum, on: :member
+    resources :fulltext_versions, only: [:index]
   end
   resources :admin_sets
   resources :permission_sets do

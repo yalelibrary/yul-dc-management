@@ -39,4 +39,12 @@ RSpec.describe "child_objects/show", type: :view, prep_metadata_sources: true do
     expect(rendered).to match(//)
     expect(rendered).to match(/Yes/)
   end
+
+  it "links to the text versions page only when the child has uploaded text" do
+    render
+    expect(rendered).not_to include("View previous text versions")
+    @child_object.fulltext_versions.create!(fulltext_origin: "uploaded")
+    render
+    expect(rendered).to have_link("View previous text versions", href: child_object_fulltext_versions_path(@child_object))
+  end
 end

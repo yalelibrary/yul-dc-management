@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_08_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -159,6 +159,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_08_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["parent_object_id"], name: "index_digital_object_jsons_on_parent_object_id"
+  end
+
+  create_table "fulltext_versions", force: :cascade do |t|
+    t.bigint "child_object_oid", null: false
+    t.string "fulltext_origin"
+    t.text "fulltext_file_note"
+    t.bigint "added_by_id"
+    t.datetime "replaced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["added_by_id"], name: "index_fulltext_versions_on_added_by_id"
+    t.index ["child_object_oid"], name: "index_fulltext_versions_on_child_object_oid"
   end
 
   create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -504,6 +516,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_08_120000) do
   add_foreign_key "batch_processes", "users"
   add_foreign_key "child_objects", "parent_objects", column: "parent_object_oid", primary_key: "oid"
   add_foreign_key "child_objects", "users", column: "fulltext_updated_by_id"
+  add_foreign_key "fulltext_versions", "child_objects", column: "child_object_oid", primary_key: "oid", on_delete: :cascade
+  add_foreign_key "fulltext_versions", "users", column: "added_by_id"
   add_foreign_key "ingest_events", "batch_connections"
   add_foreign_key "parent_objects", "permission_sets"
 end

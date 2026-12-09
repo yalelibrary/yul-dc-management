@@ -86,6 +86,12 @@
 </p>
 <% end %>
 
+<% if @child_object.fulltext_versions.exists? %>
+<p>
+  <%= link_to 'View previous text versions', child_object_fulltext_versions_path(@child_object) %>
+</p>
+<% end %>
+
 <p>
   <strong>X Resolution:</strong>
   <%= @child_object.x_resolution %>
