@@ -70,7 +70,7 @@ module SidecarFileIngest
     zip.entries.find { |entry| entry.name.end_with?('.csv') && !File.basename(entry.name).start_with?('.') }
   end
 
-  # Groups the .txt files by the subfolder they sit in next to the spreadsheet, e.g. { '2002826' => [<2002826/123.txt>] }.
+  # Groups the .txt files by the subfolder they sit in next to the spreadsheet: parent_oid/child_oid.txt
   def sidecar_folders(zip)
     root = sidecar_root(zip)
     zip.entries.each_with_object({}) do |entry, folders|
@@ -87,7 +87,7 @@ module SidecarFileIngest
     csv_entry ? File.dirname(csv_entry.name) : '.'
   end
 
-  # Splits an entry's path into [subfolder, file], or returns nil for files to ignore (top-level, macOS, and hidden files).
+  # Splits an entry's path into [subfolder, file].
   def sidecar_path_parts(entry, root)
     parts = sidecar_relative_path(entry.name, root)&.split('/')
     return nil if parts.blank? || (parts.size == 1 && !entry.directory?)

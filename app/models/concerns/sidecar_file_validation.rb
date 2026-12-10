@@ -61,7 +61,6 @@ module SidecarFileValidation
     (names - child_oids).map { |name| "File #{parent.oid}/#{name}.txt: #{SIDECAR_ERRORS[:child_oids]}" }
   end
 
-  # Formats an error for a spreadsheet row, matching the "Skipping row [n]" style of other batch events.
   def sidecar_row_error(row_number, kind)
     "Row [#{row_number}]: #{SIDECAR_ERRORS[kind]}"
   end

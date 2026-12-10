@@ -39,7 +39,6 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
     stub_request(:put, %r{yul-dc-ocr-test\.s3\.amazonaws\.com/fulltext/}).to_return(status: 200)
   end
 
-  # sidecar_valid.zip is laid out the way macOS's Compress makes it: everything inside an upload/ folder, plus __MACOSX and ._ files.
   it 'saves the zip on the batch process and reads the csv out of it' do
     batch_process.file = zip_upload
     expect(batch_process).to be_valid
