@@ -15,7 +15,7 @@ module SidecarFileIngest
     with_sidecar_zip do |zip|
       csv_entry = find_sidecar_csv_entry(zip)
       # get_input_stream.read reads the CSV into a string. Its from the rubyzip gem.
-      self[:csv] = csv_entry.get_input_stream.read.force_encoding('UTF-8').delete_prefix("\uFEFF")
+      self[:csv] = csv_entry.get_input_stream.read.force_encoding('UTF-8').delete_prefix("\uFEFF") if csv_entry
     end
   end
 
@@ -23,6 +23,7 @@ module SidecarFileIngest
   # rubocop:disable Metrics/AbcSize
   # rubocop:disable Metrics/MethodLength
   def sidecar_file_ingest
+    return if sidecar_zip_failed?
     self.admin_set = ''
     sets = admin_set
     with_sidecar_zip do |zip|
@@ -44,7 +45,7 @@ module SidecarFileIngest
         end
 
         parent_object.processing_event("Parent #{parent_object.oid} is being processed", 'processing-queued')
-        sidecar_text_entries(zip, parent_object.oid).each do |entry|
+        sidecar_folders(zip).fetch(parent_object.oid.to_s, []).each do |entry|
           child_object = parent_object.child_objects.find_by(oid: File.basename(entry.name, '.txt').to_i)
           unless child_object
             batch_processing_event("Skipping #{entry.name}, not a child of Parent: #{parent_object.oid}", 'Skipped Row')
@@ -69,14 +70,34 @@ module SidecarFileIngest
     zip.entries.find { |entry| entry.name.end_with?('.csv') && !File.basename(entry.name).start_with?('.') }
   end
 
-  # Finds all the .txt files in a parent's folder in the zip.
-  def sidecar_text_entries(zip, parent_oid)
-    zip.entries.select do |entry|
-      folder = File.dirname(entry.name)
-      entry.name.end_with?('.txt') &&
-        !File.basename(entry.name).start_with?('.') &&
-        (folder == parent_oid.to_s || folder.end_with?("/#{parent_oid}"))
+  # Groups the .txt files by the subfolder they sit in next to the spreadsheet, e.g. { '2002826' => [<2002826/123.txt>] }.
+  def sidecar_folders(zip)
+    root = sidecar_root(zip)
+    zip.entries.each_with_object({}) do |entry, folders|
+      parts = sidecar_path_parts(entry, root)
+      next unless parts
+      txt_files = (folders[parts.first] ||= [])
+      txt_files << entry if parts.size == 2 && parts.last.end_with?('.txt')
     end
+  end
+
+  # Finds the folder the spreadsheet sits in, which is where the parent subfolders should be.
+  def sidecar_root(zip)
+    csv_entry = find_sidecar_csv_entry(zip)
+    csv_entry ? File.dirname(csv_entry.name) : '.'
+  end
+
+  # Splits an entry's path into [subfolder, file], or returns nil for files to ignore (top-level, macOS, and hidden files).
+  def sidecar_path_parts(entry, root)
+    parts = sidecar_relative_path(entry.name, root)&.split('/')
+    return nil if parts.blank? || (parts.size == 1 && !entry.directory?)
+    parts unless parts.any? { |part| part.start_with?('.') || part == '__MACOSX' }
+  end
+
+  # Returns an entry's path relative to the spreadsheet's folder, or nil if it's outside that folder.
+  def sidecar_relative_path(name, root)
+    return name if root == '.'
+    name.delete_prefix("#{root}/") if name.start_with?("#{root}/")
   end
 
   # Uploads one child's text file to the OCR bucket and saves the text origin, note, time, and user on the child.
