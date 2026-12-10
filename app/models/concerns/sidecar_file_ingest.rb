@@ -55,6 +55,8 @@ module SidecarFileIngest
           next unless user_update_child_permission(child_object, parent_object)
           ingest_sidecar_text(child_object, entry, row['file_notes'])
         end
+        parent_object.update_fulltext
+        parent_object.solr_index_job
         parent_object.processing_event("Parent #{parent_object.oid} has been updated", 'update-complete')
       end
     end

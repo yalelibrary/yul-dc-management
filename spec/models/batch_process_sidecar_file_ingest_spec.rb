@@ -36,6 +36,8 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
     child_object_2
     image_parent_child
     stub_request(:put, %r{yul-dc-ocr-test\.s3\.amazonaws\.com/fulltext/}).to_return(status: 200)
+    stub_full_text(10_736_292)
+    stub_full_text(12)
   end
 
   it 'saves the zip on the batch process and reads the csv out of it' do
@@ -83,6 +85,20 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
       new_version = child_object.fulltext_versions.active.sole
       expect(first_version.reload.replaced_at).to eq new_version.created_at
       expect(child_object.fulltext_versions.count).to eq 2
+    end
+
+    # The parent's metadata gives it more children than the two in the zip, so only some have text.
+    it "updates the parent's Full Text Available and Last Text Update" do
+      parent_object.reload
+      expect(parent_object.extent_of_full_text).to eq 'Partial'
+      expect(parent_object.last_fulltext_update).to eq [child_object, child_object_2].map { |child| child.reload.last_fulltext_update }.max
+    end
+
+    it 'reindexes the parent in Solr so the new text is searchable' do
+      expect_any_instance_of(ParentObject).to receive(:solr_index_job) # rubocop:disable RSpec/AnyInstance
+      second_batch = described_class.new(batch_action: 'sidecar file ingest', user: user)
+      second_batch.file = zip_upload
+      second_batch.save!
     end
 
     it 'marks the processed parent complete for the batch' do

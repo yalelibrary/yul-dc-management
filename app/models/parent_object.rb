@@ -911,6 +911,11 @@ class ParentObject < ApplicationRecord # rubocop:disable Metrics/ClassLength
     %w[Partial Yes].include? extent_of_full_text
   end
 
+  # The most recent time text was uploaded for any of this parent's children.
+  def last_fulltext_update
+    child_objects.maximum(:last_fulltext_update)
+  end
+
   # rubocop:disable Metrics/PerceivedComplexity
   def update_fulltext
     self.extent_of_full_text = "Yes"
