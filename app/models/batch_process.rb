@@ -26,6 +26,7 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include Structurable
   # SIDECAR FILE INGEST:
   include SidecarFileIngest
+  include SidecarFileValidation
   attr_reader :file
   after_create :determine_background_jobs
   before_create :mets_oid
@@ -93,7 +94,7 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
         errors.add(:file, error)
       end
     when '.zip'
-      # Sidecar file ingest zips are valid; their CSV is read in file=
+      # Sidecar zips are checked by the ingest job.
     else
       errors.add(:file, 'not a valid file type. Must be a CSV, XML, or ZIP.')
     end

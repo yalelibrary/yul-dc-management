@@ -6,17 +6,20 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
   subject(:batch_process) { described_class.new(batch_action: 'sidecar file ingest', user: user) }
   let(:user) { FactoryBot.create(:user, uid: 'mk2525') }
   let(:admin_set) { FactoryBot.create(:admin_set) }
-  let(:zip_upload) { Rack::Test::UploadedFile.new(Rails.root.join(fixture_paths[0], 'sidecar', 'sidecar_valid.zip')) }
+  let(:zip_upload) { sidecar_fixture('sidecar_valid.zip') }
   let(:parent_object) { FactoryBot.create(:parent_object, oid: 2_002_826, admin_set_id: admin_set.id) }
-  let(:image_parent) { FactoryBot.create(:parent_object, oid: 2_004_548, admin_set_id: admin_set.id) }
   let(:child_object) { FactoryBot.create(:child_object, oid: 10_736_292, parent_object: parent_object) }
   let(:child_object_2) { FactoryBot.create(:child_object, oid: 12, parent_object: parent_object) }
-  let(:image_parent_child) { FactoryBot.create(:child_object, oid: 555, parent_object: image_parent) }
   let(:ocr_url) { ocr_url_for(10_736_292) }
   let(:ocr_url_2) { ocr_url_for(12) }
 
   def ocr_url_for(oid)
     "https://yul-dc-ocr-test.s3.amazonaws.com/fulltext/#{Partridge::Pairtree.oid_to_pairtree(oid)}/#{oid}.txt"
+  end
+
+  # Loads one of the sidecar zips in spec/fixtures/sidecar as an upload.
+  def sidecar_fixture(name)
+    Rack::Test::UploadedFile.new(Rails.root.join(fixture_paths[0], 'sidecar', name), 'application/zip')
   end
 
   around do |example|
@@ -30,11 +33,9 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
 
   before do
     stub_metadata_cloud('2002826')
-    stub_metadata_cloud('2004548')
     stub_ptiffs_and_manifests
     child_object
     child_object_2
-    image_parent_child
     stub_request(:put, %r{yul-dc-ocr-test\.s3\.amazonaws\.com/fulltext/}).to_return(status: 200)
   end
 
@@ -42,7 +43,59 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
     batch_process.file = zip_upload
     expect(batch_process).to be_valid
     expect(batch_process.sidecar_zip).to eq File.binread(zip_upload.path)
-    expect(batch_process.oids).to eq %w[2002826 2004548 99999999]
+    expect(batch_process.oids).to eq %w[2002826]
+  end
+
+  describe 'checking the zip before ingesting' do
+    before { user.add_role(:editor, admin_set) }
+
+    # Runs a fixture zip through the batch (jobs run inline) and returns the reasons of its failed batch events.
+    def failures_for(fixture)
+      batch = described_class.new(batch_action: 'sidecar file ingest', user: user)
+      batch.file = sidecar_fixture(fixture)
+      batch.save!
+      batch.batch_ingest_events.where(status: 'failed').map(&:reason)
+    end
+
+    {
+      'sidecar_blank_oid.zip' => ['Row [2]', :oid, 'a blank parent oid'],
+      'sidecar_non_numeric_oid.zip' => ['Row [2]', :oid, 'a non-numeric parent oid'],
+      'sidecar_unknown_parent.zip' => ['Row [2]', :oid, "a parent oid that doesn't exist"],
+      'sidecar_blank_file_type.zip' => ['Row [2]', :file_type, 'a blank file_type'],
+      'sidecar_invalid_file_type.zip' => ['Row [2]', :file_type, 'a file_type other than fulltext'],
+      'sidecar_blank_note.zip' => ['Row [2]', :note, 'a fulltext row with a blank note'],
+      'sidecar_missing_folder.zip' => ['Row [2]', :folders, 'a parent with no subfolder'],
+      'sidecar_extra_folder.zip' => ['Folder not_a_parent', :folders, "a subfolder that isn't a parent in the spreadsheet"],
+      'sidecar_empty_folder.zip' => ['Row [2]', :txt, 'an empty parent subfolder'],
+      'sidecar_no_txt_files.zip' => ['Row [2]', :txt, 'a parent subfolder with no .txt files'],
+      'sidecar_unknown_child.zip' => ['File 2002826/99999.txt', :child_oids, "a .txt file named with an oid that isn't the parent's child"],
+      'sidecar_non_numeric_child.zip' => ['File 2002826/page_one.txt', :child_oids, "a .txt file that isn't named with an oid"]
+    }.each do |fixture, (location, error, problem)|
+      it "fails the batch for #{problem} (#{fixture})" do
+        expect(failures_for(fixture)).to eq ["#{location}: #{SidecarFileValidation::SIDECAR_ERRORS[error]}"]
+      end
+    end
+
+    context 'when every row has a different problem' do
+      before do
+        %w[2004548 2005512 2012036 2004549].each do |oid|
+          stub_metadata_cloud(oid)
+          FactoryBot.create(:parent_object, oid: oid, admin_set_id: admin_set.id)
+        end
+        FactoryBot.create(:child_object, oid: 555, parent_object: ParentObject.find(2_004_548))
+      end
+
+      it 'logs a failed batch event for each one' do
+        expect(failures_for('sidecar_all_errors.zip')).to eq [
+          "Row [2]: #{SidecarFileValidation::SIDECAR_ERRORS[:oid]}",
+          "Row [3]: #{SidecarFileValidation::SIDECAR_ERRORS[:file_type]}",
+          "Row [4]: #{SidecarFileValidation::SIDECAR_ERRORS[:note]}",
+          "Row [5]: #{SidecarFileValidation::SIDECAR_ERRORS[:folders]}",
+          "Row [6]: #{SidecarFileValidation::SIDECAR_ERRORS[:txt]}",
+          "File 2004549/99999.txt: #{SidecarFileValidation::SIDECAR_ERRORS[:child_oids]}"
+        ]
+      end
+    end
   end
 
   describe 'processing as a user with an editor role' do
@@ -87,14 +140,6 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
 
     it 'marks the processed parent complete for the batch' do
       expect(parent_object.reload.status_for_batch_process(batch_process)).to eq 'Complete'
-    end
-
-    it 'skips rows that are not fulltext or have an unknown parent' do
-      expect(a_request(:put, ocr_url_for(555))).not_to have_been_made
-      expect(image_parent_child.reload.fulltext_origin).to be_nil
-      messages = batch_process.batch_ingest_events.map(&:reason)
-      expect(messages).to include(a_string_including('unsupported file_type: image'))
-      expect(messages).to include(a_string_including('unknown Parent: 99999999'))
     end
   end
 
