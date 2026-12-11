@@ -44,6 +44,7 @@ gem 'rails', '~> 8.0.5'
 gem "rails_semantic_logger", "~> 4.20"
 # Use rsolr to connect to Solr
 gem 'rsolr', '~> 2.3'
+gem 'rubyzip', '~> 3.4'
 # Use SCSS for stylesheets
 gem 'sass-rails', '>= 6'
 gem 'sprockets-rails', '~> 3.4'

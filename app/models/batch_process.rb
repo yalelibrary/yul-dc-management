@@ -24,6 +24,9 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include RecreateChildPtiff
   # UPDATE STRUCTURE RANGES:
   include Structurable
+  # SIDECAR FILE INGEST:
+  include SidecarFileIngest
+  include SidecarFileValidation
   attr_reader :file
   after_create :determine_background_jobs
   before_create :mets_oid
@@ -47,7 +50,7 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # LISTS AVAILABLE BATCH ACTIONS
   # rubocop:disable Layout/LineLength
   def self.batch_actions
-    ['create parent objects', 'update parent objects', 'update child objects caption and label', 'update child objects checksum', 'delete parent objects', 'delete child objects', 'export all parent objects by admin set', 'export parent metadata', 'export child oids', 'reassociate child oids', 'recreate child oid ptiffs', 'reindex all parents', 'update fulltext status', 'update structure ranges', 'resync with preservica', 'activity stream updates']
+    ['create parent objects', 'update parent objects', 'update child objects caption and label', 'update child objects checksum', 'delete parent objects', 'delete child objects', 'export all parent objects by admin set', 'export parent metadata', 'export child oids', 'reassociate child oids', 'sidecar file ingest', 'recreate child oid ptiffs', 'reindex all parents', 'update fulltext status', 'update structure ranges', 'resync with preservica', 'activity stream updates']
   end
   # rubocop:enable Layout/LineLength
 
@@ -78,19 +81,22 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
     IngestEvent.where(batch_connection: current_batch_connection).count
   end
 
-  # CHECKS TO SEE IF THE FILE UPLOADED IS A VALID FILE TYPE (CSV or XML)
+  # CHECKS TO SEE IF THE FILE UPLOADED IS A VALID FILE TYPE (CSV, XML, or ZIP for sidecar file ingest)
   def validate_import
     return if file.blank?
-    if File.extname(file) == '.csv'
+    case File.extname(file)
+    when '.csv'
       errors.add(:file, 'must be a csv') if CSV.read(file).blank?
-    elsif File.extname(file) == '.xml'
+    when '.xml'
       begin
         mets_doc.validation_errors.each { |error| errors.add(:file, error) }
       rescue => error
         errors.add(:file, error)
       end
+    when '.zip'
+      # Sidecar zips are checked by the ingest job.
     else
-      errors.add(:file, 'not a valid file type. Must be a CSV or XML.')
+      errors.add(:file, 'not a valid file type. Must be a CSV, XML, or ZIP.')
     end
   end
 
@@ -103,6 +109,8 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
       self[:csv] = CSV.open(value, 'rb:bom|utf-8', headers: true, return_headers: true).read
     elsif File.extname(file) == '.xml'
       self[:mets_xml] = value.read
+    elsif File.extname(file) == '.zip'
+      read_sidecar_zip(value)
     end
   end
 
@@ -163,6 +171,7 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # rubocop:disable Metrics/CyclomaticComplexity
   # rubocop:disable Metrics/PerceivedComplexity
   # rubocop:disable Metrics/MethodLength
+  # rubocop:disable Metrics/AbcSize
   def determine_background_jobs
     if csv.present? && check_csv_size && check_csv_row_data
       case batch_action
@@ -196,6 +205,8 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
         UpdateStructureRangesJob.perform_later(self)
       when 'resync with preservica'
         SyncFromPreservicaJob.perform_later(self)
+      when 'sidecar file ingest'
+        SidecarFileIngestJob.perform_later(self)
       end
     elsif mets_xml.present?
       refresh_metadata_cloud_mets
@@ -204,6 +215,7 @@ class BatchProcess < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # rubocop:enable Metrics/CyclomaticComplexity
   # rubocop:enable Metrics/MethodLength
   # rubocop:enable Metrics/PerceivedComplexity
+  # rubocop:enable Metrics/AbcSize
 
   # ASSIGNS PARENT/CHILD OBJECT TO BATCH PROCESS FOR CREATE/DELETE/UPDATE
   def setup_for_background_jobs(object, metadata_source)
