@@ -36,7 +36,6 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
     stub_ptiffs_and_manifests
     child_object
     child_object_2
-    image_parent_child
     # The parent's other children (from its metadata) have no text.
     stub_request(:any, %r{yul-dc-ocr-test\.s3\.amazonaws\.com/fulltext/}).to_return(status: 404)
     stub_request(:put, %r{yul-dc-ocr-test\.s3\.amazonaws\.com/fulltext/}).to_return(status: 200)
