@@ -138,6 +138,13 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
       expect(child_object.fulltext_versions.count).to eq 2
     end
 
+    it "indexes each child's Text Last Updated and Text Note so Blacklight can show them under the text" do
+      child = child_object.reload
+      solr_doc = parent_object.reload.child_object_to_solr_full_text(child, 'some text')
+      expect(solr_doc[:child_fulltext_updated_dtsi]).to eq child.last_fulltext_update.utc.iso8601
+      expect(solr_doc[:child_fulltext_note_ssi]).to eq 'Corrected OCR, Gemini 2.0'
+    end
+
     it 'marks the processed parent complete for the batch' do
       expect(parent_object.reload.status_for_batch_process(batch_process)).to eq 'Complete'
     end
