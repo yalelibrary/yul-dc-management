@@ -147,6 +147,8 @@ RSpec.describe BatchProcess, type: :model, prep_metadata_sources: true do
       solr_doc = parent_object.reload.child_object_to_solr_full_text(child, 'some text')
       expect(solr_doc[:child_fulltext_updated_dtsi]).to eq child.last_fulltext_update.utc.iso8601
       expect(solr_doc[:child_fulltext_note_ssi]).to eq 'Corrected OCR, Gemini 2.0'
+    end
+
     # The parent's metadata gives it more children than the two in the zip, so only some have text.
     it "updates the parent's Full Text Available and Last Text Update" do
       parent_object.reload
