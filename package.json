@@ -8,7 +8,7 @@
     "@rails/activestorage": "^8.1.401",
     "@rails/ujs": "^7.0.7",
     "@yalelibrary/yul-dc-structure-editor": "^0.1.1",
-    "bootstrap": "5.3.8",
+    "bootstrap": "5.3.9",
     "datatables.net": "^3.1.5",
     "datatables.net-bs5": "^3.1.5",
     "datatables.net-buttons": "^4.1.3",
