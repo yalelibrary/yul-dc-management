@@ -11,7 +11,8 @@ RSpec.describe CreateChildOidCsvJob, type: :job do
   let(:create_child_oid_csv_job) { CreateChildOidCsvJob.new }
   let(:expected_child_headers) do
     ['parent_oid', 'child_oid', 'order', 'parent_title', 'call_number', 'label', 'caption', 'viewing_hint', 'full_text',
-     'x_resolution', 'y_resolution', 'resolution_unit', 'color_space', 'compression', 'iptc_creator', 'date_and_time_captured', 'make', 'model']
+     'last_fulltext_update', 'fulltext_origin', 'fulltext_file_note', 'x_resolution', 'y_resolution', 'resolution_unit', 'color_space',
+     'compression', 'iptc_creator', 'date_and_time_captured', 'make', 'model']
   end
 
   it 'increments the job queue by one' do
