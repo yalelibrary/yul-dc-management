@@ -212,7 +212,8 @@ module CsvExportable
 
   def child_headers
     ['parent_oid', 'child_oid', 'order', 'parent_title', 'call_number', 'label', 'caption', 'viewing_hint', 'full_text',
-     'x_resolution', 'y_resolution', 'resolution_unit', 'color_space', 'compression', 'iptc_creator', 'date_and_time_captured', 'make', 'model']
+     'last_fulltext_update', 'fulltext_origin', 'fulltext_file_note', 'x_resolution', 'y_resolution', 'resolution_unit', 'color_space',
+     'compression', 'iptc_creator', 'date_and_time_captured', 'make', 'model']
   end
 
   # rubocop:disable Metrics/AbcSize
@@ -230,7 +231,8 @@ module CsvExportable
         parent_title = po.authoritative_json&.[]('title')&.first
         po.child_objects.each do |co|
           csv << [po.oid, co.oid, co.order, parent_title.presence, po.call_number, co.label, co.caption, co.viewing_hint, full_text_status(co),
-                  co.x_resolution, co.y_resolution, co.resolution_unit, co.color_space, co.compression, co.creator, co.date_and_time_captured, co.make, co.model]
+                  co.last_fulltext_update, co.fulltext_origin, co.fulltext_file_note, co.x_resolution, co.y_resolution, co.resolution_unit, co.color_space,
+                  co.compression, co.creator, co.date_and_time_captured, co.make, co.model]
         end
       end
       # Add error children rows at the end
