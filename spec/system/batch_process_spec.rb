@@ -205,7 +205,7 @@ RSpec.describe BatchProcess, type: :system, prep_metadata_sources: true, prep_ad
         expect(BatchProcess.last.export_parent_metadata).to include "full_text"
         expect(BatchProcess.last.export_parent_metadata).to include "last_sierra_update"
         expect(BatchProcess.last.export_parent_metadata).to include "Yes"
-        expect(BatchProcess.last.export_parent_metadata).to include "full_text,last_text_update,date_created"
+        expect(BatchProcess.last.export_parent_metadata).to include "full_text,last_fulltext_update,date_created"
         expect(BatchProcess.last.export_parent_metadata).to include "2026-10-10 01:09:53 UTC"
       end
 
@@ -239,7 +239,7 @@ RSpec.describe BatchProcess, type: :system, prep_metadata_sources: true, prep_ad
         expect(BatchProcess.last.parent_output_csv).to include "last_sierra_update"
         expect(BatchProcess.last.parent_output_csv).to include "Yes"
         expect(BatchProcess.last.parent_output_csv).not_to include "2005512"
-        expect(BatchProcess.last.parent_output_csv).to include "full_text,last_text_update,date_created"
+        expect(BatchProcess.last.parent_output_csv).to include "full_text,last_fulltext_update,date_created"
         expect(BatchProcess.last.parent_output_csv).to include "2026-10-10 01:09:53 UTC"
       end
 

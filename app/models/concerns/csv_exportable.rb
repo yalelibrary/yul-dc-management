@@ -13,7 +13,7 @@ module CsvExportable
      'digital_object_source', 'preservica_uri', 'preservica_representation_type', 'last_ladybird_update',
      'last_voyager_update', 'last_sierra_update', 'last_aspace_update', 'last_id_update', 'visibility', 'permission_set_key',
      'sensitive_materials', 'extent_of_digitization', 'digitization_note', 'digitization_funding_source', 'rights_statement',
-     'project_identifier', 'full_text', 'last_text_update', 'date_created']
+     'project_identifier', 'full_text', 'last_fulltext_update', 'date_created']
   end
 
   # rubocop:disable Metrics/AbcSize
