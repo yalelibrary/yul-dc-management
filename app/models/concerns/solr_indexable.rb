@@ -265,6 +265,8 @@ module SolrIndexable
       parent_ssi: parent_object.oid,
       child_fulltext_tesim: child_object_full_text,
       child_fulltext_wstsim: child_object_full_text,
+      child_fulltext_updated_dtsi: child_object.last_fulltext_update&.utc&.iso8601,
+      child_fulltext_note_ssi: child_object.fulltext_file_note.presence,
       caption_tesim: child_object.caption,
       caption_wstsim: child_object.caption,
       type_ssi: 'child'
