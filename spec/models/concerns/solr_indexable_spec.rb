@@ -81,6 +81,27 @@ RSpec.describe SolrIndexable, type: :model do
     expect(solr_document[:acquisitionSource_tesim]).to eq(['Gift of Jane Doe'])
   end
 
+  describe "provenanceControlled" do
+    it "indexes provenanceControlled as facetable and searchable for alma records" do
+      solr_document = solr_indexable.to_solr('source' => 'alma',
+                                             'provenanceControlled' => ['Beaumont, Richard Bookplate', 'Eve, Cecil G. W. Bookplate'])
+      expect(solr_document[:provenanceControlled_ssim]).to eq(['Beaumont, Richard Bookplate', 'Eve, Cecil G. W. Bookplate'])
+      expect(solr_document[:provenanceControlled_tesim]).to eq(['Beaumont, Richard Bookplate', 'Eve, Cecil G. W. Bookplate'])
+    end
+
+    it "wraps a single string value in an array" do
+      solr_document = solr_indexable.to_solr('source' => 'alma', 'provenanceControlled' => 'Beaumont, Richard Bookplate')
+      expect(solr_document[:provenanceControlled_ssim]).to eq(['Beaumont, Richard Bookplate'])
+      expect(solr_document[:provenanceControlled_tesim]).to eq(['Beaumont, Richard Bookplate'])
+    end
+
+    it "does not index provenanceControlled for non-alma records" do
+      solr_document = solr_indexable.to_solr('source' => 'ils', 'provenanceControlled' => 'Lanman, Jonathan T. Ownership.')
+      expect(solr_document).not_to have_key(:provenanceControlled_ssim)
+      expect(solr_document).not_to have_key(:provenanceControlled_tesim)
+    end
+  end
+
   it "indexes copyDescription for keyword search" do
     solr_document = solr_indexable.to_solr('copyDescription' => ['First edition, cloth binding'])
     expect(solr_document[:copyDescription_tesim]).to eq(['First edition, cloth binding'])

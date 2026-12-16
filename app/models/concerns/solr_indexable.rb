@@ -183,6 +183,8 @@ module SolrIndexable
         preferredCitation_tesim: json_to_index["preferredCitation"],
         project_identifier_tesi: generate_pid(json_to_index["project_identifier"]),
         projection_tesim: json_to_index["projection"],
+        provenanceControlled_ssim: json_to_index["source"] == "alma" ? Array(json_to_index["provenanceControlled"]).presence : nil,
+        provenanceControlled_tesim: json_to_index["source"] == "alma" ? Array(json_to_index["provenanceControlled"]).presence : nil,
         provenanceUncontrolled_tesi: json_to_index["provenanceUncontrolled"],
         public_bsi: true, # TEMPORARY, makes everything public
         publisher_tesim: json_to_index["publisher"],
