@@ -18,6 +18,9 @@ RSpec.describe "child_objects/show", type: :view, prep_metadata_sources: true do
                                             height: 4056,
                                             order: 4,
                                             parent_object_oid: "2004628",
+                                            fulltext_file_note: "note",
+                                            fulltext_origin: "origin",
+                                            last_fulltext_update: "2026-12-08 22:52:52 UTC",
                                             full_text: true
                                           ))
   end
@@ -30,7 +33,18 @@ RSpec.describe "child_objects/show", type: :view, prep_metadata_sources: true do
     expect(rendered).to match(/2591/)
     expect(rendered).to match(/4056/)
     expect(rendered).to match(/4/)
+    expect(rendered).to match(/note/)
+    expect(rendered).to match(/origin/)
+    expect(rendered).to match(/2026-12-08 22:52:52 UTC/)
     expect(rendered).to match(//)
     expect(rendered).to match(/Yes/)
+  end
+
+  it "links to the text versions page only when the child has uploaded text" do
+    render
+    expect(rendered).not_to include("View previous text versions")
+    @child_object.fulltext_versions.create!(fulltext_origin: "uploaded")
+    render
+    expect(rendered).to have_link("View previous text versions", href: child_object_fulltext_versions_path(@child_object))
   end
 end

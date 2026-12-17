@@ -13,7 +13,7 @@ module CsvExportable
      'digital_object_source', 'preservica_uri', 'preservica_representation_type', 'last_ladybird_update',
      'last_voyager_update', 'last_sierra_update', 'last_aspace_update', 'last_id_update', 'visibility', 'permission_set_key',
      'sensitive_materials', 'extent_of_digitization', 'digitization_note', 'digitization_funding_source', 'rights_statement',
-     'project_identifier', 'full_text', 'date_created']
+     'project_identifier', 'full_text', 'last_fulltext_update', 'date_created']
   end
 
   # rubocop:disable Metrics/AbcSize
@@ -32,7 +32,7 @@ module CsvExportable
                   po.barcode, po.aspace_uri, po.digital_object_source, po.preservica_uri, po.preservica_representation_type,
                   po.last_ladybird_update, po.last_voyager_update, po.last_sierra_update,
                   po.last_aspace_update, po.last_id_update, po.visibility, po&.permission_set&.key, po&.sensitive_materials, po.extent_of_digitization,
-                  po.digitization_note, po.digitization_funding_source, po.rights_statement, po.project_identifier, extent_of_full_text(po), po.created_at]
+                  po.digitization_note, po.digitization_funding_source, po.rights_statement, po.project_identifier, extent_of_full_text(po), po.last_fulltext_update, po.created_at]
         else
           csv << [po[:id], po[:row2], '-', po[:csv_message], '', '']
           batch_processing_event(po[:batch_message], 'Skipped Row') unless batch_ingest_events_count.positive?
@@ -136,7 +136,7 @@ module CsvExportable
              po.barcode, po.aspace_uri, po.digital_object_source, po.preservica_uri, po.preservica_representation_type,
              po.last_ladybird_update, po.last_voyager_update, po.last_sierra_update,
              po.last_aspace_update, po.last_id_update, po.visibility, po&.permission_set&.key, po.sensitive_materials, po.extent_of_digitization,
-             po.digitization_note, po.digitization_funding_source, po.rights_statement, po.project_identifier, extent_of_full_text(po), po.created_at]
+             po.digitization_note, po.digitization_funding_source, po.rights_statement, po.project_identifier, extent_of_full_text(po), po.last_fulltext_update, po.created_at]
       csv_rows << row
     end
     add_error_rows(csv_rows)
@@ -166,7 +166,7 @@ module CsvExportable
                   po.barcode, po.aspace_uri, po.digital_object_source, po.preservica_uri,
                   po.last_ladybird_update, po.last_voyager_update, po.last_sierra_update,
                   po.last_aspace_update, po.last_id_update, po.visibility, po&.permission_set&.key, po.extent_of_digitization,
-                  po.digitization_note, po.digitization_funding_source, po.rights_statement, po.project_identifier, extent_of_full_text(po), po.created_at]
+                  po.digitization_note, po.digitization_funding_source, po.rights_statement, po.project_identifier, extent_of_full_text(po), po.last_fulltext_update, po.created_at]
         else
           csv << [po[:id], po[:row2], '-', po[:csv_message], '', '']
           batch_processing_event(po[:batch_message], 'Skipped Row') unless batch_ingest_events_count.positive?
@@ -212,7 +212,8 @@ module CsvExportable
 
   def child_headers
     ['parent_oid', 'child_oid', 'order', 'parent_title', 'call_number', 'label', 'caption', 'viewing_hint', 'full_text',
-     'x_resolution', 'y_resolution', 'resolution_unit', 'color_space', 'compression', 'iptc_creator', 'date_and_time_captured', 'make', 'model']
+     'last_fulltext_update', 'fulltext_origin', 'fulltext_file_note', 'x_resolution', 'y_resolution', 'resolution_unit', 'color_space',
+     'compression', 'iptc_creator', 'date_and_time_captured', 'make', 'model']
   end
 
   # rubocop:disable Metrics/AbcSize
@@ -230,7 +231,8 @@ module CsvExportable
         parent_title = po.authoritative_json&.[]('title')&.first
         po.child_objects.each do |co|
           csv << [po.oid, co.oid, co.order, parent_title.presence, po.call_number, co.label, co.caption, co.viewing_hint, full_text_status(co),
-                  co.x_resolution, co.y_resolution, co.resolution_unit, co.color_space, co.compression, co.creator, co.date_and_time_captured, co.make, co.model]
+                  co.last_fulltext_update, co.fulltext_origin, co.fulltext_file_note, co.x_resolution, co.y_resolution, co.resolution_unit, co.color_space,
+                  co.compression, co.creator, co.date_and_time_captured, co.make, co.model]
         end
       end
       # Add error children rows at the end

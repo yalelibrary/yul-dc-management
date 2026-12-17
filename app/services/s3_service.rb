@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class S3Service
+class S3Service # rubocop:disable Metrics/ClassLength
   @client ||= Aws::S3::Client.new # for debugging add (http_wire_trace: true)
 
   def self.upload(file_path, data)
@@ -17,6 +17,15 @@ class S3Service
       bucket: ENV['SAMPLE_BUCKET'],
       key: file_path,
       content_type: content_type
+    )
+  end
+
+  def self.upload_full_text(remote_path, data, bucket = ENV['OCR_DOWNLOAD_BUCKET'])
+    @client.put_object(
+      body: data,
+      bucket: bucket,
+      key: remote_path,
+      content_type: 'text/plain'
     )
   end
 

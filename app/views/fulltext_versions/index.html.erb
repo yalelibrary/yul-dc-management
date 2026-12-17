@@ -1,0 +1,36 @@
+<h1>Text Versions</h1>
+
+<p>
+  <strong>Child oid:</strong>
+  <%= @child_object.oid %>
+</p>
+
+<p>
+  <strong>Active Version:</strong>
+  <%= @active_version&.created_at %>
+</p>
+
+<table id='fulltext-versions-table' class='table table-responsive table-striped' aria-label='Text Versions'>
+  <thead class='table-head'>
+    <tr>
+      <th>Date added</th>
+      <th>Date replaced</th>
+      <th>Text Origin</th>
+      <th>Text Note</th>
+      <th>Added by</th>
+    </tr>
+  </thead>
+  <tbody>
+  <% @fulltext_versions.each do |version| %>
+    <tr>
+      <td><%= version.created_at %></td>
+      <td><%= version.replaced_at || 'ACTIVE' %></td>
+      <td><%= version.fulltext_origin&.capitalize %></td>
+      <td><%= version.fulltext_file_note %></td>
+      <td><%= "#{version.added_by.first_name} #{version.added_by.last_name}" if version.added_by %></td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+
+<%= link_to 'Back', child_object_path(@child_object) %>

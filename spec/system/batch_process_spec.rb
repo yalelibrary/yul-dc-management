@@ -183,6 +183,7 @@ RSpec.describe BatchProcess, type: :system, prep_metadata_sources: true, prep_ad
         parent_object
         parent_object2
         parent_object3
+        FactoryBot.create(:child_object, oid: 1_234_567, parent_object: parent_object, last_fulltext_update: Time.utc(2026, 10, 10, 1, 9, 53))
       end
 
       around do |example|
@@ -204,6 +205,8 @@ RSpec.describe BatchProcess, type: :system, prep_metadata_sources: true, prep_ad
         expect(BatchProcess.last.export_parent_metadata).to include "full_text"
         expect(BatchProcess.last.export_parent_metadata).to include "last_sierra_update"
         expect(BatchProcess.last.export_parent_metadata).to include "Yes"
+        expect(BatchProcess.last.export_parent_metadata).to include "full_text,last_fulltext_update,date_created"
+        expect(BatchProcess.last.export_parent_metadata).to include "2026-10-10 01:09:53 UTC"
       end
 
       it "uploads a CSV of parent objects in order to create export of parent objects metadata fails 2005512 row due to admin set permissions" do
@@ -236,6 +239,8 @@ RSpec.describe BatchProcess, type: :system, prep_metadata_sources: true, prep_ad
         expect(BatchProcess.last.parent_output_csv).to include "last_sierra_update"
         expect(BatchProcess.last.parent_output_csv).to include "Yes"
         expect(BatchProcess.last.parent_output_csv).not_to include "2005512"
+        expect(BatchProcess.last.parent_output_csv).to include "full_text,last_fulltext_update,date_created"
+        expect(BatchProcess.last.parent_output_csv).to include "2026-10-10 01:09:53 UTC"
       end
 
       it "uploads a CSV of parent oids in order to create export of child objects oids and orders" do

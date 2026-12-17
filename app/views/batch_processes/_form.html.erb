@@ -16,7 +16,7 @@
       <%= link_to("Download Template", "#", class:"download_batch_process_template", target: "_blank")%>
     </div>
     <div class='form-group' >
-      <%= f.file_field :file, accept: '.csv, .xml', required: true %>
+      <%= f.file_field :file, accept: '.csv, .xml, .zip', required: true %>
       <%= f.submit 'Submit', class: 'btn button primary-button' %>
     </div>
   <% end %>

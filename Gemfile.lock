@@ -621,6 +621,7 @@ DEPENDENCIES
   rolify (~> 6.0)
   rsolr (~> 2.3)
   rspec-rails (~> 8.0.4)
+  rubyzip (~> 3.4)
   sass-rails (>= 6)
   selenium-webdriver (~> 4.44.0)
   shoulda-matchers (~> 4.0)
