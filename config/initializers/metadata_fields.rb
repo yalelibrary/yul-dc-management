@@ -66,13 +66,6 @@ METADATA_FIELDS = {
       'copyDescription_tesim'
     ]
   },
-  provenanceControlled: {
-    label: 'Special Collections Subject',
-    solr_fields: [
-      'provenanceControlled_ssim',
-      'provenanceControlled_tesim'
-    ]
-  },
   provenanceUncontrolled: {
     label: 'Provenance',
     solr_fields: [
@@ -285,6 +278,13 @@ METADATA_FIELDS = {
     solr_fields: [
       'subjectTopic_tesim',
       'subjectTopic_ssim'
+    ]
+  },
+  provenanceControlled: {
+    label: 'Special Collections Subject',
+    solr_fields: [
+      'provenanceControlled_ssim',
+      'provenanceControlled_tesim'
     ]
   },
   visibility: {
