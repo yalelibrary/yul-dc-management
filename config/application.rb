@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'boot'
+require_relative "boot"
 
 require "rails"
 # Pick the frameworks you want:
@@ -14,8 +14,6 @@ require "action_mailbox/engine"
 require "action_text/engine"
 require "action_view/railtie"
 require "action_cable/engine"
-require "sprockets/railtie"
-require "csv"
 # require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
@@ -25,13 +23,20 @@ Bundler.require(*Rails.groups)
 module YulDcManagement
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
 
     config.log_level = :debug
     STDOUT.sync = true # turn off log buffering
     config.rails_semantic_logger.add_file_appender = false # turn off regular file appenders
     config.semantic_logger.add_appender(io: STDOUT, level: config.log_level, formatter: config.rails_semantic_logger.format)
 
+    # Please, add to the `ignore` list any other `lib` subdirectories that do
+    # not contain `.rb` files, or that should not be reloaded or eager loaded.
+    # Common ones are `templates`, `generators`, or `middleware`, for example.
+    config.autoload_lib(ignore: %w[assets tasks])
+
+    # Configuration for the application, engines, and railties goes here.
+    #
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
@@ -40,6 +45,5 @@ module YulDcManagement
 
     # Don't generate system test files.
     config.generators.system_tests = nil
-    # config.autoload_paths += Dir[Rails.root.join('app', 'models', '**')]
   end
 end

@@ -1,0 +1,4 @@
+# frozen_string_literal: true
+
+#!/usr/bin/env ruby
+exec "./bin/rails", "server", *ARGV
