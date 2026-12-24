@@ -340,10 +340,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"datatables.net@npm:^3.1.5":
-  version: 3.1.5
-  resolution: "datatables.net@npm:3.1.5"
-  checksum: 10c0/0e94fab9da78a05f755c5d2983cc63632a6ef91ff4fa4c4d2b35bda91f8a8cc68185d7595308fc4429a50ebbeed4b969a41d25a51f612f1c6fa952b7adddd98b
+"datatables.net@npm:^3.1.6":
+  version: 3.1.6
+  resolution: "datatables.net@npm:3.1.6"
+  checksum: 10c0/7af16791886d3d4344f51d7202167acf7ebe8c75358f20762861eb6b871ddfdf8dc4557c242944697ff947ec527161b2db6b8f1fc870f2e914891005e507c383
   languageName: node
   linkType: hard
 
@@ -683,7 +683,7 @@ __metadata:
     "@rails/ujs": "npm:^7.0.7"
     "@yalelibrary/yul-dc-structure-editor": "npm:^0.1.1"
     bootstrap: "npm:5.3.9"
-    datatables.net: "npm:^3.1.5"
+    datatables.net: "npm:^3.1.6"
     datatables.net-bs5: "npm:^3.1.5"
     datatables.net-buttons: "npm:^4.1.3"
     datatables.net-buttons-bs5: "npm:^4.1.3"
